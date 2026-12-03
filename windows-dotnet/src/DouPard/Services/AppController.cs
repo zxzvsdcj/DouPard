@@ -425,6 +425,20 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         LogCenter.Shared.Trace($"鼠标抬起 {point} 距离={distance:F0} 触发={shouldCapture}");
         if (!shouldCapture) return;
 
+        // 截图工具冲突防护（上游 v4.2.4 移植）：
+        // 前台窗口是截图/遮罩工具（类名命中）→ 一律抑制；
+        // 拖选模式下光标非文本（截图十字/箭头）→ 抑制，避免截图浮层上弹出工具栏。
+        if (NativeMethods.IsScreenshotOverlayWindow())
+        {
+            LogCenter.Shared.Trace("前台根窗口类名命中截图工具关键词，抑制取词");
+            return;
+        }
+        if (!_isDoubleClick && !NativeMethods.IsTextCursor())
+        {
+            LogCenter.Shared.Trace("光标非文本（疑似截图拖选），抑制取词");
+            return;
+        }
+
         // 250ms 防抖，避免拖拽结束的连击反复触发
         if ((DateTime.UtcNow - _lastCaptureUtc).TotalMilliseconds < 250) return;
         _lastCaptureUtc = DateTime.UtcNow;

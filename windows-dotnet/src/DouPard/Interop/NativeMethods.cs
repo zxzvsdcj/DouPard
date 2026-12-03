@@ -67,6 +67,63 @@ internal static class NativeMethods
     // ── 剪贴板序号 ───────────────────────────────────────────────
     [DllImport("user32.dll")] internal static extern uint GetClipboardSequenceNumber();
 
+    // ── 光标 ───────────────────────────────────────────────────
+    [DllImport("user32.dll")]
+    internal static extern bool GetCursorInfo(ref CURSORINFO pci);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    internal static extern IntPtr LoadCursor(IntPtr hInstance, IntPtr lpCursorName);
+
+    /// <summary>当前光标是否为文本光标（IBeam）。截图工具拖选时通常是十字/箭头，据此抑制误触发。</summary>
+    internal static bool IsTextCursor()
+    {
+        try
+        {
+            var ci = new CURSORINFO { cbSize = Marshal.SizeOf<CURSORINFO>() };
+            if (!GetCursorInfo(ref ci)) return false;
+            return ci.hCursor == IbeamCursor;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    // IDC_IBEAM = 32513（LoadCursor 返回的系统光标句柄）
+    internal static readonly IntPtr IbeamCursor = LoadCursor(IntPtr.Zero, new IntPtr(32513));
+
+    // ── 根窗口类名 ─────────────────────────────────────────────
+    /// <summary>截图/遮罩工具的关键词类名（上游 v4.2.4 移植）。命中说明前台正被截图工具占用，应抑制划词触发。</summary>
+    internal static readonly string[] ScreenshotToolClassKeywords =
+    {
+        "snip", "screenshot", "screenclip", "pixpin", "capture", "mask",
+        "overlay", "qqscreenshot", "fscapture", "xnip", "snap",
+    };
+
+    /// <summary>取前台根窗口类名的关键词匹配结果（大小写不敏感）。</summary>
+    internal static bool IsScreenshotOverlayWindow()
+    {
+        try
+        {
+            var fg = GetForegroundWindow();
+            if (fg == IntPtr.Zero) return false;
+            var root = GetAncestor(fg, 2 /* GA_ROOT */);
+            if (root == IntPtr.Zero) root = fg;
+            var buf = new char[256];
+            if (GetClassName(root, buf, buf.Length) == 0) return false;
+            var cls = new string(buf, 0, Array.IndexOf(buf, '\0') is var n && n >= 0 ? n : buf.Length);
+            foreach (var kw in ScreenshotToolClassKeywords)
+            {
+                if (cls.Contains(kw, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     // ── DWM / 亚克力 ─────────────────────────────────────────────
     [DllImport("dwmapi.dll")] internal static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
     [DllImport("dwmapi.dll")] internal static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS margins);
@@ -140,6 +197,15 @@ internal static class NativeMethods
         public IntPtr lParam;
         public uint time;
         public POINT pt;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct CURSORINFO
+    {
+        public int cbSize;
+        public uint flags;
+        public IntPtr hCursor;
+        public POINT ptScreenPos;
     }
 
     [StructLayout(LayoutKind.Sequential)]

@@ -2,6 +2,11 @@
 
 All notable changes to **DouPard (斗豹划词)** will be documented in this file.
 
+## [4.2.1] - 2026-12-03
+
+### Fixed
+- **Windows 版截图工具冲突防护**（移植上游 v4.2.4）：前台根窗口类名命中截图/遮罩工具关键词（snip / screenshot / screenclip / pixpin / capture / mask / overlay / qqscreenshot / fscapture / xnip / snap）时抑制划词触发；拖选模式下光标非文本（截图十字/箭头）同样抑制，避免截图浮层上弹出工具栏。
+
 ## [4.2.0] - 2026-12-03
 
 ### Added
