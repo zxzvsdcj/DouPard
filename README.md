@@ -8,15 +8,17 @@
 
 *告别笨重的网页套壳客户端 — 在任意桌面应用中划选即问，原生深色毛玻璃流式小窗 + 豆包原版自然语音朗读*
 
-[![Release](https://img.shields.io/github/v/release/AceCandy/DouPard?label=Download&color=2962FF)](https://github.com/AceCandy/DouPard/releases/latest)
-[![macOS](https://img.shields.io/badge/macOS-14.0%2B%20arm64-000000?logo=apple&logoColor=white)](https://github.com/AceCandy/DouPard/releases/latest)
-[![Windows](https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4?logo=windows&logoColor=white)](https://github.com/AceCandy/DouPard/releases/latest)
+[![Release](https://img.shields.io/github/v/release/zxzvsdcj/DouPard?label=Download&color=2962FF&include_prereleases)](https://github.com/zxzvsdcj/DouPard/releases/latest)
+[![macOS](https://img.shields.io/badge/macOS-14.0%2B%20arm64-000000?logo=apple&logoColor=white)](https://github.com/zxzvsdcj/DouPard/releases/latest)
+[![Windows](https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4?logo=windows&logoColor=white)](https://github.com/zxzvsdcj/DouPard/releases/latest)
 [![.NET Edition](https://img.shields.io/badge/.NET%20Edition-512BD4?logo=dotnet&logoColor=white)](windows-dotnet/README.md)
 [![Swift](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)](https://swift.org)
-[![Build](https://github.com/AceCandy/DouPard/actions/workflows/build.yml/badge.svg)](https://github.com/AceCandy/DouPard/actions/workflows/build.yml)
+[![Build](https://github.com/zxzvsdcj/DouPard/actions/workflows/build.yml/badge.svg)](https://github.com/zxzvsdcj/DouPard/actions/workflows/build.yml)
 [![License](https://img.shields.io/badge/License-MIT-22C55E)](LICENSE)
 
 </div>
+
+> **社区维护 fork**：本仓库是 [AceCandy/DouPard](https://github.com/AceCandy/DouPard) 的社区维护分支。上游由作者持续维护，**macOS 与 Windows 官方 Go 版请优先前往上游 Releases 获取**；本 fork 在保留全部官方代码的基础上，额外维护社区移植的 **Windows .NET 版（`windows-dotnet/`）**，并同步官方更新。
 
 ---
 
@@ -77,12 +79,12 @@
 
 ## 下载与安装
 
-前往 **[GitHub Releases](https://github.com/AceCandy/DouPard/releases/latest)** 按系统选择对应版本下载：
+前往 **[GitHub Releases](https://github.com/zxzvsdcj/DouPard/releases/latest)** 按系统选择对应版本下载：
 
 | 平台 | 下载包 | 体积 | 安装方式 |
 |---|---|---|---|
 | **macOS** (14.0+ / Apple Silicon) | `DouPard-macos-arm64.zip` | ~1.7 MB | 解压后将 `DouPard.app` 拖入「应用程序」运行 |
-| **Windows** (10/11 / x64, 官方 Go 版) | `DouPard-windows-x64.zip` | ~6.6 MB | 绿色单文件，解压后直接双击 `DouPard.exe` 运行 |
+| **Windows** (10/11 / x64, 官方 Go 版) | `DouPard-windows-x64.zip` | ~6.6 MB | 绿色单文件，解压后直接双击 `DouPard.exe` 运行（官方版请前往 [上游 Releases](https://github.com/AceCandy/DouPard/releases/latest)） |
 | **Windows** (社区 .NET 版, 可选) | 见 [windows-dotnet/README.md](windows-dotnet/README.md) | ~7.3 MB | `windows-dotnet/build.ps1` 一键打包，双击 `DouPard.exe` 运行 |
 
 > **macOS 首次打开提示“无法验证开发者 / 已损坏”？**  
@@ -100,14 +102,14 @@
 
 ### macOS (Swift)
 ```bash
-git clone https://github.com/AceCandy/DouPard.git
+git clone https://github.com/zxzvsdcj/DouPard.git
 cd DouPard
 ./scripts/build.sh --install
 ```
 
 ### Windows (Go 1.27+ / MyGo，支持任意系统零 cgo 交叉编译)
 ```bash
-git clone https://github.com/AceCandy/DouPard.git
+git clone https://github.com/zxzvsdcj/DouPard.git
 cd DouPard/windows
 go tool mygo build -platform windows/amd64 -skip-installer
 # 产物位于 windows/dist/windows-amd64/DouPard.exe
