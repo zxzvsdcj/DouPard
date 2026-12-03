@@ -8,6 +8,7 @@
 dist/
 build/
 *.app/
+*.exe
 *.zip
 *.dmg
 *.iconset/
@@ -26,3 +27,8 @@ windows-dotnet/**/obj/
 windows-dotnet/release/
 windows-dotnet/**/*.user
 *.user
+
+# MyGo / Windows
+windows/dist/
+windows/build/
+windows/.mygo/

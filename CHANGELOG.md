@@ -2,21 +2,50 @@
 
 All notable changes to **DouPard (斗豹划词)** will be documented in this file.
 
-## [4.2.1] - 2026-12-03
+## [4.2.4] - 2026-12-03
 
 ### Fixed
-- **Windows 版截图工具冲突防护**（移植上游 v4.2.4）：前台根窗口类名命中截图/遮罩工具关键词（snip / screenshot / screenclip / pixpin / capture / mask / overlay / qqscreenshot / fscapture / xnip / snap）时抑制划词触发；拖选模式下光标非文本（截图十字/箭头）同样抑制，避免截图浮层上弹出工具栏。
+- **Deep screenshot & annotation compatibility fix (macOS & Windows)**:
+  - **macOS**: Added `AXUIElementCopyElementAtPosition` click-target PID check (catches non-activating floating screenshot panels like **MSnip** `top.xy.msnip` and WeChat screenshot overlays even when `frontmostApplication` hasn't changed), active high-layer (`layer >= 18`) overlay detection via `CGWindowListCopyWindowInfo`, non-text system cursor suppression (`crosshair` / resize / hand), and lossless multi-type `NSPasteboardItem` backup/restore so screenshot images on the clipboard are never touched.
+  - **Windows**: Upgraded overlay detection to multi-monitor + high-DPI `MonitorFromWindow` / `GetMonitorInfoW`, added window class name filtering (`snip`/`screenshot`/`overlay`/`mask`), and added `GetCursorInfo` suppression for crosshair, move (`IDC_SIZEALL`), resize (`IDC_SIZE*`), and hand cursors so resizing or annotating a screenshot selection is never interrupted by `Ctrl+C`.
+
+> **社区 .NET 版注记**（`windows-dotnet/`）：同一防护已同步移植进 .NET 版——前台根窗口类名命中截图/遮罩关键词（snip / screenshot / screenclip / pixpin / capture / mask / overlay / qqscreenshot / fscapture / xnip / snap）时抑制划词触发；拖选模式下光标非文本（截图十字/箭头）同样抑制，避免截图浮层上弹出工具栏。
+
+## [4.2.3] - 2026-12-03
+
+### Fixed
+- **Fixed screenshot tool conflict (Windows & macOS)**:
+  - Removed destructive sentinel clipboard writes and `Clipboard.Clear()` on Windows; switched to lossless `GetClipboardSequenceNumber()` detection plus full multi-format `transfer.Data.Snapshot()` backup/restore so screenshot images on the clipboard are never wiped.
+  - Added automatic detection and exclusion for screenshot tools (`ScreenClippingHost`, `SnippingTool`, `Snipaste`, `PixPin`, `ShareX`, `Flameshot`, `Xnip`, etc.), borderless fullscreen topmost overlays, modifier-held drags, and drags where another app already wrote to the clipboard during release.
+- **Fast single-shot daily check-in**: Prioritized `aid=497858` + `{}` (verified live: `code=0, checked_in=true, continuous_days=N`) ahead of desktop fallback params so daily check-in completes on the first request without `710010702` noise.
+
+## [4.2.2] - 2026-12-03
+
+### Fixed
+- Fixed "系统错误" during daily check-in (`每日签到`) on both macOS and Windows:
+  - Switched check-in/campaign API calls from Web `aid=497858` to Doubao Desktop `aid=582478` (`pc_version=2.38.20`).
+  - Added `/alice/user/launch` + `/alice/ug/campaign/landing/get` discovery to retrieve the user's real `campaign_group_code` and check `chosen_type == 2` (`CompleteCheckinPage`), sending official `DailyCheckIn({ scene: campaignGroupCode || undefined })` payloads and checking `data.checked_in` + `continuous_days`.
+
+## [4.2.1] - 2026-12-03
+
+### Changed
+- Rebuilt the **Windows 10/11 (x64)** edition from scratch using **Go + MyGo (v0.11.1)** native Direct3D 11 GPU UI + hidden WebView2 bridge:
+  - Reduced Windows distribution package from ~70 MB (C# self-contained .NET 8) down to **~6.6 MB** (single zero-cgo executable, verified live on Windows 11).
+  - Seamless hidden titlebar (`TitleBarHidden`), borderless generous-whitespace settings window, drag-and-drop skill reordering, native system tray icon, streaming Markdown result popover (`ui/markdown`), and full Doubao protocol parity (QR login, daily auto check-in, quick translate, SSE chat, neural WebSocket TTS).
+  - Eliminated the WPF startup initialization crash that prevented the window and tray from appearing in `v4.2.0`.
+- Added real Windows 11 screenshot to README and updated CI to cross-compile Windows with `go tool mygo build`.
 
 ## [4.2.0] - 2026-12-03
 
 ### Added
-- **Windows 桌面版（全新）**：以 C# / .NET 9 + WPF 从零实现，与 macOS 版功能对齐。详见 [windows-dotnet/README.md](windows-dotnet/README.md)。
-  - 全局拖选/双击取词三级引擎（UI Automation → 模拟 Ctrl+C → `Windows.Media.Ocr` 智能 OCR）。
-  - 白色毛玻璃悬浮工具栏（直观/极简两外观，前 4 技能 + 「更多」菜单，应用黑名单）。
-  - 原生深色结果小窗：SSE 逐字流式、翻译语种切换、替换选中/插入下方、豆包神经网络 TTS（逐句 AAC）、重生成、赞/踩、多轮追问。
-  - 豆包协议桥：隐藏 WebView2 维持官方同源登录态与签名，二维码原生扫码登录、额度查询、每日签到、启动静默签到、翻译速译。
-  - 托盘常驻菜单、单实例、崩溃日志兜底、设置中心（AI 划词/技能管理/豆包账号/通用）、自定义技能与拖拽排序。
-- Windows 打包脚本 `windows-dotnet/build.ps1`（framework-dependent / self-contained 单文件 + zip）。
+- Added native **Windows 10/11 (x64)** desktop edition (`windows/`, C# .NET 8 + WPF + WebView2) with full feature parity:
+  - Global `WH_MOUSE_LL` selection monitor (no OS permission prompts required) and UI Automation + clipboard-safe `Ctrl+C` extractor.
+  - Non-activating floating toolbar (`WS_EX_NOACTIVATE`) with **直观 / 极简** appearance, top-4 skills + overflow menu, and per-app disable list.
+  - Dark native result popover with SSE streaming, pin toggle, replace/insert-below into target window, neural WebSocket TTS (`温柔桃子`), copy, regenerate, and multi-turn follow-up.
+  - Borderless Settings UI with drag-and-drop skill reordering, custom `{selection}` skill editor, native QR login, daily auto check-in, system tray icon, and Windows startup toggle.
+- Upgraded GitHub Actions workflow to build and publish both `DouPard-macos-arm64.zip` and `DouPard-windows-x64.zip` (with `.sha256` checksums) on every tag release.
+
+> **社区 .NET 版**（`windows-dotnet/`）：v4.2.0 的 Windows C# 线由社区继续维护，升级至 **C# / .NET 9 + WPF**（UI Automation → 模拟 Ctrl+C → `Windows.Media.Ocr` 三级取词引擎、`System.Speech` 本地语音兜底、截图工具冲突防护）。上游自 v4.2.1 起官方 Windows 版转向 Go + MyGo 原生 GPU，两版互不冲突、可并行安装。功能特性与构建方式详见 [windows-dotnet/README.md](windows-dotnet/README.md)。
 
 ## [4.1.0] - 2026-12-02
 
