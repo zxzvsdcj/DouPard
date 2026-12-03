@@ -19,10 +19,10 @@ build/
 *.xcworkspace/xcuserdata/
 DerivedData/
 
-# Windows
-windows/.scratch/
-windows/**/bin/
-windows/**/obj/
-windows/release/
-windows/**/*.user
+# Windows (.NET 版)
+windows-dotnet/.scratch/
+windows-dotnet/**/bin/
+windows-dotnet/**/obj/
+windows-dotnet/release/
+windows-dotnet/**/*.user
 *.user

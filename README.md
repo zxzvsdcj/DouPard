@@ -11,7 +11,7 @@
 [![Release](https://img.shields.io/github/v/release/AceCandy/DouPard?label=Download&color=2962FF)](https://github.com/AceCandy/DouPard/releases/latest)
 [![Platform](https://img.shields.io/badge/macOS-14.0%2B-000000?logo=apple&logoColor=white)](https://github.com/AceCandy/DouPard)
 [![Arch](https://img.shields.io/badge/Apple%20Silicon-arm64-2962FF)](https://github.com/AceCandy/DouPard)
-[![Windows](https://img.shields.io/badge/Windows-10%2B-2973FA?logo=windows&logoColor=white)](windows/README.md)
+[![Windows](https://img.shields.io/badge/Windows-10%2B-2973FA?logo=windows&logoColor=white)](windows-dotnet/README.md)
 [![Swift](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)](https://swift.org)
 [![Build](https://github.com/AceCandy/DouPard/actions/workflows/build.yml/badge.svg)](https://github.com/AceCandy/DouPard/actions/workflows/build.yml)
 [![License](https://img.shields.io/badge/License-MIT-22C55E)](LICENSE)
@@ -75,7 +75,7 @@
 前往 [GitHub Releases](https://github.com/AceCandy/DouPard/releases/latest) 下载 `DouPard-win-x64.zip`（或 `-self-contained.zip`，免装 .NET），解压后运行 `DouPard.exe` 即可。
 
 - 系统要求：Windows 10 1809+（推荐 Windows 11），需 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)（Win11 / Edge 已内置）。
-- 从源码构建：见 [windows/README.md](windows/README.md)。
+- 从源码构建：见 [windows-dotnet/README.md](windows-dotnet/README.md)。
 - 首次运行会打开设置窗口；开启「选中文本时显示工具栏」后即可在任意应用划词。
 - 数据与日志：`%APPDATA%\DouPard\settings.json` 与 `doupard.log`。
 
@@ -131,8 +131,8 @@ DouPard/
 │   ├── TextExtractor.swift          # 三级取词引擎（Accessibility → 剪贴板 → 可选 OCR）
 │   ├── ScreenCapture.swift          # ScreenCaptureKit 选区截图
 │   └── OCREngine.swift              # Apple Vision 本地文字识别
-├── windows/                    # Windows 版（C# / .NET 9 + WPF）
-│   ├── src/DouPard/                # 主程序、Interop、Models、Services、Views，详见 windows/README.md
+├── windows-dotnet/             # Windows 版（C# / .NET 9 + WPF，社区移植）
+│   ├── src/DouPard/                # 主程序、Interop、Models、Services、Views，详见 windows-dotnet/README.md
 │   ├── tools/UiDriver/             # 开发期 UI 自动化冒烟驱动
 │   └── build.ps1                   # 一键发布与打包
 ├── Resources/

@@ -21,13 +21,13 @@
 
 ```bash
 # 开发模式（Debug）
-cd windows/src/DouPard
+cd windows-dotnet/src/DouPard
 dotnet build
 dotnet run
 
 # 发布打包
-powershell -ExecutionPolicy Bypass -File windows/build.ps1          # framework-dependent 发布
-powershell -ExecutionPolicy Bypass -File windows/build.ps1 -SelfContained -Zip   # 免装 .NET 的单文件 zip
+powershell -ExecutionPolicy Bypass -File windows-dotnet/build.ps1          # framework-dependent 发布
+powershell -ExecutionPolicy Bypass -File windows-dotnet/build.ps1 -SelfContained -Zip   # 免装 .NET 的单文件 zip
 ```
 
 首次运行会弹出设置窗口；开启「选中文本时显示工具栏」后即可在任意应用中划词。
@@ -64,7 +64,7 @@ powershell -ExecutionPolicy Bypass -File windows/build.ps1 -SelfContained -Zip  
 ## 项目结构
 
 ```text
-windows/
+windows-dotnet/
 ├── src/DouPard/                 # 主程序（WPF 代码优先 + 少量 XAML）
 │   ├── App.xaml(.cs)            # 单实例启动、全局异常兜底
 │   ├── DouPard.csproj           # net9.0-windows10.0.19041.0，仅依赖 WebView2 NuGet 包

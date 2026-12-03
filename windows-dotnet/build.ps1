@@ -1,5 +1,5 @@
 # DouPard Windows 打包脚本
-# 产物输出到 windows/release/（已在 .gitignore 中排除）
+# 产物输出到 windows-dotnet/release/（已在 .gitignore 中排除）
 param(
     [switch]$SelfContained,   # 免装 .NET 的 self-contained 发布（体积 ~150MB）
     [switch]$Zip,             # 额外压缩为 zip
@@ -7,7 +7,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $MyInvocation.MyCommand.Path          # windows/
+$root = Split-Path -Parent $MyInvocation.MyCommand.Path          # windows-dotnet/
 $proj = Join-Path $root 'src\DouPard\DouPard.csproj'
 $out  = Join-Path $root 'release'
 

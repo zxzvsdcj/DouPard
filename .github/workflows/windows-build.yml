@@ -1,50 +1,46 @@
-name: Build Windows App
+name: Windows Build (.NET)
 
 on:
   push:
     branches: [ main ]
-    tags: [ 'v*' ]
+    paths: [ 'windows-dotnet/**', '.github/workflows/windows-build.yml' ]
   pull_request:
     branches: [ main ]
+    paths: [ 'windows-dotnet/**', '.github/workflows/windows-build.yml' ]
   workflow_dispatch:
 
 jobs:
-  build:
+  build-windows:
+    name: Build Windows (x64)
     runs-on: windows-latest
-    permissions:
-      contents: write
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup .NET SDK
+      - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '9.0.x'
 
-      - name: Build and package DouPard (framework-dependent)
+      - name: Build and package DouPard for Windows
         shell: pwsh
         run: |
-          ./windows/build.ps1 -Zip
-          Get-FileHash windows/release/DouPard-win-x64.zip -Algorithm SHA256 |
-            ForEach-Object { "$($_.Hash.ToLower())  DouPard-win-x64.zip" } |
-            Set-Content windows/release/DouPard-win-x64.zip.sha256
+          ./windows-dotnet/build.ps1 -Zip
+          Get-FileHash windows-dotnet/release/DouPard-win-x64.zip -Algorithm SHA256 |
+            ForEach-Object { $_.Hash } | Set-Content windows-dotnet/release/DouPard-win-x64.zip.sha256
 
-      - name: Upload DouPard-win-x64.zip artifact
+      - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
           name: DouPard-win-x64
           path: |
-            windows/release/DouPard-win-x64.zip
-            windows/release/DouPard-win-x64.zip.sha256
-          retention-days: 30
+            windows-dotnet/release/DouPard-win-x64.zip
+            windows-dotnet/release/DouPard-win-x64.zip.sha256
 
-      - name: Create GitHub Release on tag push
+      - name: Attach to release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            windows/release/DouPard-win-x64.zip
-            windows/release/DouPard-win-x64.zip.sha256
-          generate_release_notes: true
+            windows-dotnet/release/DouPard-win-x64.zip
+            windows-dotnet/release/DouPard-win-x64.zip.sha256
