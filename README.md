@@ -4,13 +4,14 @@
 
 # 斗豹划词 · DouPard
 
-**轻量级 macOS 原生全局 AI 划词助手**
+**轻量级 macOS / Windows 原生全局 AI 划词助手**
 
 *告别笨重的网页套壳客户端 — 在任意桌面应用中划选即问，原生深色毛玻璃流式小窗 + 豆包原版自然语音朗读*
 
 [![Release](https://img.shields.io/github/v/release/AceCandy/DouPard?label=Download&color=2962FF)](https://github.com/AceCandy/DouPard/releases/latest)
 [![Platform](https://img.shields.io/badge/macOS-14.0%2B-000000?logo=apple&logoColor=white)](https://github.com/AceCandy/DouPard)
 [![Arch](https://img.shields.io/badge/Apple%20Silicon-arm64-2962FF)](https://github.com/AceCandy/DouPard)
+[![Windows](https://img.shields.io/badge/Windows-10%2B-2973FA?logo=windows&logoColor=white)](windows/README.md)
 [![Swift](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)](https://swift.org)
 [![Build](https://github.com/AceCandy/DouPard/actions/workflows/build.yml/badge.svg)](https://github.com/AceCandy/DouPard/actions/workflows/build.yml)
 [![License](https://img.shields.io/badge/License-MIT-22C55E)](LICENSE)
@@ -68,7 +69,19 @@
 
 ## 下载与安装
 
-### 方式一：直接下载（推荐）
+<details>
+<summary><b>Windows（v4.2.0+）</b></summary>
+
+前往 [GitHub Releases](https://github.com/AceCandy/DouPard/releases/latest) 下载 `DouPard-win-x64.zip`（或 `-self-contained.zip`，免装 .NET），解压后运行 `DouPard.exe` 即可。
+
+- 系统要求：Windows 10 1809+（推荐 Windows 11），需 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)（Win11 / Edge 已内置）。
+- 从源码构建：见 [windows/README.md](windows/README.md)。
+- 首次运行会打开设置窗口；开启「选中文本时显示工具栏」后即可在任意应用划词。
+- 数据与日志：`%APPDATA%\DouPard\settings.json` 与 `doupard.log`。
+
+</details>
+
+### 方式一：直接下载（推荐，macOS）
 
 前往 [GitHub Releases](https://github.com/AceCandy/DouPard/releases/latest) 下载最新的 `DouPard.zip`，解压后将 `DouPard.app` 拖入「应用程序（`/Applications`）」即可运行。
 
@@ -106,7 +119,7 @@ cd DouPard
 
 ```text
 DouPard/
-├── Sources/
+├── Sources/                     # macOS 版（Swift）
 │   ├── main.swift                   # 入口、AppDelegate、菜单栏与划词主流程
 │   ├── AppModel.swift               # 状态中枢、技能排序、黑名单持久化与实时权限检测
 │   ├── SettingsView.swift           # 去线留白原生设置中心、拖拽排序与扫码/技能弹窗
@@ -118,6 +131,10 @@ DouPard/
 │   ├── TextExtractor.swift          # 三级取词引擎（Accessibility → 剪贴板 → 可选 OCR）
 │   ├── ScreenCapture.swift          # ScreenCaptureKit 选区截图
 │   └── OCREngine.swift              # Apple Vision 本地文字识别
+├── windows/                    # Windows 版（C# / .NET 9 + WPF）
+│   ├── src/DouPard/                # 主程序、Interop、Models、Services、Views，详见 windows/README.md
+│   ├── tools/UiDriver/             # 开发期 UI 自动化冒烟驱动
+│   └── build.ps1                   # 一键发布与打包
 ├── Resources/
 │   ├── Info.plist                   # Bundle 配置 (local.doupard.select)
 │   └── AppIcon.icns                 # 1024×1024 多分辨率 macOS 应用图标
@@ -154,7 +171,7 @@ DouPard/
 
 ## 免责声明与开源协议
 
-- 本项目仅供个人学习 macOS AppKit / SwiftUI 桌面开发与跨进程交互技术研究，与字节跳动 / 豆包官方无任何隶属关系。
-- 所有账号会话均仅保存在本机 macOS 系统沙箱容器内，不经过任何第三方中转服务器。
+- 本项目仅供个人学习 AppKit / SwiftUI / WPF 桌面开发与跨进程交互技术研究，与字节跳动 / 豆包官方无任何隶属关系。
+- 所有账号会话均仅保存在本机（macOS 系统沙箱容器 / Windows `%APPDATA%` 与 WebView2 本地缓存），不经过任何第三方中转服务器。
 - 本项目基于 [MIT License](LICENSE) 开源。
 - 感谢 [LINUX DO](https://linux.do/) 社区提供的技术交流环境。

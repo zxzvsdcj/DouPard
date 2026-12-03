@@ -18,3 +18,11 @@ build/
 *.xcodeproj/xcuserdata/
 *.xcworkspace/xcuserdata/
 DerivedData/
+
+# Windows
+windows/.scratch/
+windows/**/bin/
+windows/**/obj/
+windows/release/
+windows/**/*.user
+*.user

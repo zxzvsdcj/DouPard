@@ -1,0 +1,280 @@
+<Window x:Class="DouPard.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:DouPard.Views"
+        Title="斗豹划词 DouPard"
+        Width="800" Height="620" MinWidth="740" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="#FFFFFF"
+        FontFamily="Microsoft YaHei UI"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType">
+<Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="204" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 侧栏 -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" Padding="14,18,14,14">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="4,0,0,18">
+                    <Border Width="32" Height="32" CornerRadius="9" Background="{StaticResource Brand}">
+                        <TextBlock Text="豹" Foreground="White" FontSize="16" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="斗豹划词" FontSize="13.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimary}" />
+                        <TextBlock Text="DouPard" FontSize="10.5" Foreground="{StaticResource TextTertiary}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1">
+                    <RadioButton x:Name="NavSelect" Style="{StaticResource NavItem}" Tag="sparkles"
+                                 Content="AI 划词" IsChecked="True" GroupName="nav" />
+                    <RadioButton x:Name="NavSkills" Style="{StaticResource NavItem}" Tag="wand"
+                                 Content="技能管理" GroupName="nav" />
+                    <RadioButton x:Name="NavAccount" Style="{StaticResource NavItem}" Tag="bubble"
+                                 Content="豆包账号" GroupName="nav" />
+                    <RadioButton x:Name="NavGeneral" Style="{StaticResource NavItem}" Tag="list"
+                                 Content="通用" GroupName="nav" />
+                </StackPanel>
+
+                <Border Grid.Row="3" CornerRadius="9" Background="#FFFFFF" Padding="10,8" Cursor="Hand"
+                        x:Name="SidebarAccount">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="26" Height="26" CornerRadius="13" Background="#E9EEFB">
+                            <TextBlock x:Name="SidebarAccountInitial" Text="豆" FontSize="12"
+                                       Foreground="{StaticResource Brand}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="SidebarAccountName" Text="未登录豆包" FontSize="12"
+                                       Foreground="{StaticResource TextPrimary}" />
+                            <TextBlock x:Name="SidebarAccountHint" Text="点击扫码登录" FontSize="10.5"
+                                       Foreground="{StaticResource TextTertiary}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 内容区 -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="0">
+            <Grid Margin="34,26,34,26">
+
+                <!-- 页 1：AI 划词 -->
+                <StackPanel x:Name="PageSelect" Visibility="Visible">
+                    <Grid>
+                        <TextBlock Text="AI 划词" Style="{StaticResource PageTitle}" />
+                        <Border x:Name="OcrChip" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                CornerRadius="10" Background="#1F2973FA" Padding="10,4">
+                            <TextBlock x:Name="OcrChipText" Text="智能 OCR 可用" FontSize="11"
+                                       Foreground="{StaticResource Brand}" />
+                        </Border>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0"
+                               Text="在任意应用里拖选或双击选词，抬起鼠标后即可在光标旁唤出豆包。" />
+
+                    <!-- 预览舞台 -->
+                    <Border Background="{StaticResource CardBrush}" CornerRadius="14" Padding="18,16" Margin="0,18,0,0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10"
+                                       Text="选中下面这段文字试试，抬起鼠标就会在光标旁唤出工具栏：" />
+                            <Grid>
+                                <TextBlock FontSize="14" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap"
+                                           LineHeight="24">
+                                    <Run Text="豆豹划词 " /><Run Text="让豆包随时待命" Background="#332973FA"
+                                                                Foreground="#1D1D1F" /><Run Text="，选中即答。" />
+                                </TextBlock>
+                            </Grid>
+
+                            <StackPanel x:Name="PreviewCapsuleHost" Orientation="Horizontal"
+                                        HorizontalAlignment="Center" Margin="0,20,0,4" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Margin="0,20,0,0">
+                        <CheckBox x:Name="ToggleEnabled" Style="{StaticResource Switch}" Content="选中文本时显示工具栏" />
+
+                        <Grid Margin="0,16,0,0">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="工具栏外观" Style="{StaticResource BodyText}" />
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,3,0,0"
+                                           Text="直观模式显示技能名称，极简模式只保留图标。" />
+                            </StackPanel>
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="9"
+                                    Background="#ECECEF" Padding="3">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="SegmentIntuitive" Style="{StaticResource Segment}"
+                                                 Content="直观" GroupName="appearance" IsChecked="True" />
+                                    <RadioButton x:Name="SegmentMinimal" Style="{StaticResource Segment}"
+                                                 Content="极简" GroupName="appearance" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid Margin="0,16,0,0">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="自动收起" Style="{StaticResource BodyText}" />
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,3,0,0"
+                                           Text="鼠标离开工具栏后自动隐藏的时间。" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Slider x:Name="SliderAutoHide" Width="150" Minimum="3" Maximum="15"
+                                        TickFrequency="1" IsSnapToTickEnabled="True" Value="6" />
+                                <TextBlock x:Name="AutoHideLabel" Text="6s" FontSize="12" Width="30"
+                                           Margin="10,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{StaticResource TextSecondary}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <CheckBox x:Name="ToggleAutoCopy" Style="{StaticResource Switch}" Margin="0,16,0,0"
+                                  Content="取词后保留在剪贴板" />
+                    </StackPanel>
+
+                    <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,20,0,18" />
+
+                    <Grid>
+                        <TextBlock Text="已禁用应用" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
+                        <Button x:Name="AddAppButton" Content="添加应用" Style="{StaticResource GhostButton}"
+                                HorizontalAlignment="Right" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,8"
+                               Text="列表中的应用不会触发划词，例如全屏游戏或密码管理器。" />
+                    <StackPanel x:Name="DisabledAppsPanel" />
+                </StackPanel>
+
+                <!-- 页 2：技能管理 -->
+                <StackPanel x:Name="PageSkills" Visibility="Collapsed">
+                    <Grid>
+                        <TextBlock Text="技能管理" Style="{StaticResource PageTitle}" />
+                        <Button x:Name="AddSkillButton" Content="+ 添加技能" Style="{StaticResource PrimaryButton}"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,18"
+                               Text="前 4 个技能直接出现在工具栏，其余收纳到「更多」菜单。拖拽行可以调整顺序。" />
+
+                    <TextBlock Text="工具栏（前 4 项）" Style="{StaticResource SectionTitle}" />
+                    <StackPanel x:Name="PrimarySkillsPanel" />
+
+                    <TextBlock Text="更多菜单" Style="{StaticResource SectionTitle}" Margin="0,20,0,8" />
+                    <StackPanel x:Name="OverflowSkillsPanel" />
+                </StackPanel>
+
+                <!-- 页 3：豆包账号 -->
+                <StackPanel x:Name="PageAccount" Visibility="Collapsed">
+                    <TextBlock Text="豆包账号" Style="{StaticResource PageTitle}" />
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,18"
+                               Text="登录后即可使用 AI 问答、翻译与神经网络语音朗读。" />
+
+                    <Border Background="{StaticResource CardBrush}" CornerRadius="14" Padding="16,14">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="50" Height="50" CornerRadius="25" Background="#E9EEFB">
+                                    <TextBlock x:Name="AccountInitial" Text="豆" FontSize="20"
+                                               Foreground="{StaticResource Brand}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="AccountName" Text="未登录豆包" FontSize="14"
+                                               FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" />
+                                    <TextBlock x:Name="AccountCredit" Text="扫码登录后可对话、翻译与朗读"
+                                               FontSize="11.5" Foreground="{StaticResource TextSecondary}"
+                                               Margin="0,3,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button x:Name="RefreshAccountButton" Content="刷新"
+                                        Style="{StaticResource GhostButton}" Margin="0,0,8,0" />
+                                <Button x:Name="LoginOrLogoutButton" Content="扫码登录"
+                                        Style="{StaticResource PrimaryButton}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Background="{StaticResource CardBrush}" CornerRadius="14" Padding="16,14" Margin="0,12,0,0">
+                        <Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="每日签到" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+                                <TextBlock x:Name="CheckInStatus" Text="登录后可签到领额度" FontSize="11.5"
+                                           Foreground="{StaticResource TextSecondary}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <CheckBox x:Name="ToggleAutoCheckIn" Style="{StaticResource Switch}"
+                                          Content="启动时自动签到" Margin="0,0,14,0" />
+                                <Button x:Name="CheckInButton" Content="立即签到"
+                                        Style="{StaticResource PrimaryButton}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Grid Margin="0,16,0,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse x:Name="BridgeDot" Width="7" Height="7" Fill="#C9CDD6" Margin="0,0,7,0" />
+                            <TextBlock x:Name="BridgeStatus" Text="豆包协议桥：启动中…" FontSize="11.5"
+                                       Foreground="{StaticResource TextSecondary}" />
+                        </StackPanel>
+                        <Button x:Name="VerifyButton" Content="验证登录（滑块验证）"
+                                Style="{StaticResource GhostButton}" HorizontalAlignment="Right" />
+                    </Grid>
+                </StackPanel>
+
+                <!-- 页 4：通用 -->
+                <StackPanel x:Name="PageGeneral" Visibility="Collapsed">
+                    <TextBlock Text="通用" Style="{StaticResource PageTitle}" />
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,18"
+                               Text="取词方式、启动项与运行日志。" />
+
+                    <Grid>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="取词模式" Style="{StaticResource BodyText}" />
+                            <TextBlock x:Name="ExtractionHint" Style="{StaticResource Caption}" Margin="0,3,0,0"
+                                       Text="优先读取系统可访问性文本，失败时模拟 Ctrl+C。" />
+                        </StackPanel>
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="9"
+                                Background="#ECECEF" Padding="3">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="SegmentTextOnly" Style="{StaticResource Segment}"
+                                             Content="选中文本" GroupName="extract" IsChecked="True" />
+                                <RadioButton x:Name="SegmentSmart" Style="{StaticResource Segment}"
+                                             Content="智能 OCR" GroupName="extract" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <CheckBox x:Name="ToggleTrayIcon" Style="{StaticResource Switch}" Margin="0,18,0,0"
+                              Content="在通知区域显示图标" />
+
+                    <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,18,0,14" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="RestartButton" Content="重启应用" Style="{StaticResource GhostButton}"
+                                Margin="0,0,8,0" />
+                        <Button x:Name="OpenFolderButton" Content="打开数据目录" Style="{StaticResource GhostButton}"
+                                Margin="0,0,8,0" />
+                        <Button x:Name="ToggleLogButton" Content="运行日志" Style="{StaticResource GhostButton}" />
+                    </StackPanel>
+
+                    <Border x:Name="LogPanel" Background="#1D1D1F" CornerRadius="10" Padding="12,10"
+                            Margin="0,12,0,0" Visibility="Collapsed" MaxHeight="220">
+                        <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto">
+                            <TextBlock x:Name="LogText" FontFamily="Consolas" FontSize="11"
+                                       Foreground="#D6D6DA" TextWrapping="Wrap" />
+                        </ScrollViewer>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>

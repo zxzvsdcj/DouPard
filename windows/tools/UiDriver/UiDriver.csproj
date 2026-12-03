@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>UiDriver</AssemblyName>
+    <RootNamespace>UiDriver</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- UIAutomationClient / UIAutomationTypes 随 WindowsDesktop（WPF）框架一起提供 -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App" />
+  </ItemGroup>
+
+</Project>

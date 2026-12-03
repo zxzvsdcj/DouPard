@@ -2,6 +2,17 @@
 
 All notable changes to **DouPard (斗豹划词)** will be documented in this file.
 
+## [4.2.0] - 2026-12-03
+
+### Added
+- **Windows 桌面版（全新）**：以 C# / .NET 9 + WPF 从零实现，与 macOS 版功能对齐。详见 [windows/README.md](windows/README.md)。
+  - 全局拖选/双击取词三级引擎（UI Automation → 模拟 Ctrl+C → `Windows.Media.Ocr` 智能 OCR）。
+  - 白色毛玻璃悬浮工具栏（直观/极简两外观，前 4 技能 + 「更多」菜单，应用黑名单）。
+  - 原生深色结果小窗：SSE 逐字流式、翻译语种切换、替换选中/插入下方、豆包神经网络 TTS（逐句 AAC）、重生成、赞/踩、多轮追问。
+  - 豆包协议桥：隐藏 WebView2 维持官方同源登录态与签名，二维码原生扫码登录、额度查询、每日签到、启动静默签到、翻译速译。
+  - 托盘常驻菜单、单实例、崩溃日志兜底、设置中心（AI 划词/技能管理/豆包账号/通用）、自定义技能与拖拽排序。
+- Windows 打包脚本 `windows/build.ps1`（framework-dependent / self-contained 单文件 + zip）。
+
 ## [4.1.0] - 2026-12-02
 
 ### Added
