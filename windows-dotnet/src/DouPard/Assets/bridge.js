@@ -72,6 +72,123 @@
     } catch (_) {}
   }
 
+  // 诊断：每种未识别 event_type 只上报一次，避免刷屏
+  const __dbReportedEt = {};
+
+  // 从原始 data: 载荷中提取 event_type（失败返回空串，仅用于诊断计数）
+  function payloadCharEt(payloadStr) {
+    try {
+      const f = JSON.parse(payloadStr);
+      return String(f && f.event_type !== undefined ? f.event_type : '');
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function reportUnknownFrame(reqId, eventType, payloadStr, reason) {
+    const key = String(eventType);
+    if (__dbReportedEt[key]) return;
+    __dbReportedEt[key] = true;
+    postMsg({
+      type: 'debug',
+      reqId,
+      eventType: eventType,
+      reason: reason,
+      preview: String(payloadStr || '').slice(0, 400)
+    });
+  }
+
+  // 流结束时的全帧统计：帧数 / delta 帧数 / event_type 分布 / 最近 3 帧，随统计消息发给宿主
+  function reportStreamStats(reqId, frameCount, deltaFrames, etCounts, lastFrames, reason) {
+    postMsg({
+      type: 'stats',
+      reqId,
+      frameCount,
+      deltaFrames,
+      etCounts,
+      lastFrames,
+      reason
+    });
+  }
+
+  // 每帧仅压缩为「形状摘要」：event_type / content_type / is_delta / content 摘要，供定位内容帧真实结构
+  function compactFrame(payloadStr) {
+    try {
+      const f = JSON.parse(payloadStr);
+      const nd = f.event_data;
+      if (nd && typeof nd === 'object' && typeof nd.event_data === 'string') {
+        try {
+          f.event_data = JSON.parse(nd.event_data);
+        } catch (_) {}
+      }
+      const ed = (f.event_data && typeof f.event_data === 'object') ? f.event_data : {};
+      const m = ed.message;
+      let content = '';
+      if (m && typeof m.content === 'string') content = m.content.slice(0, 120);
+      else if (m && typeof m.content === 'object') {
+        try { content = JSON.stringify(m.content).slice(0, 120); } catch (_) { content = '{}'; }
+      }
+      return {
+        et: f.event_type,
+        meta: !!ed.message_id,
+        ct: m ? m.content_type : undefined,
+        delta: m ? m.is_delta : undefined,
+        content: content
+      };
+    } catch (_) {
+      return { raw: String(payloadStr).slice(0, 120) };
+    }
+  }
+
+  // 把帧清单发往宿主（debug 通道），30 帧上限
+  function reportFrameLog(reqId, frameLog, gotAnyText) {
+    if (!frameLog || frameLog.length === 0) return;
+    postMsg({
+      type: 'debug',
+      reqId,
+      eventType: 'frames',
+      reason: 'frame-log-' + (gotAnyText ? 'has-text' : 'no-text'),
+      preview: JSON.stringify(frameLog.slice(-30).map(compactFrame))
+    });
+  }
+
+  // 主回答类 event_type 的深度兜底：递归找 text / text_block.text / content
+  function deepFindText(node, depth) {
+    if (node === null || node === undefined || typeof node !== 'object') return '';
+    if (depth > 8) return '';
+    if (typeof node.text === 'string' && node.text.length > 0) return node.text;
+    if (typeof node.content === 'string') {
+      if (node.content.length > 0 && !node.content.startsWith('{')) {
+        return node.content;
+      }
+      if (node.content.startsWith('{')) {
+        try {
+          const inner = JSON.parse(node.content);
+          const t = deepFindText(inner, depth + 1);
+          if (t) return t;
+        } catch (_) {}
+      }
+    }
+    if (node.text_block && typeof node.text_block.text === 'string' && node.text_block.text.length > 0) {
+      return node.text_block.text;
+    }
+    const kids = ['content_block', 'blocks', 'patch_value', 'text_block', 'changes', 'contents'];
+    for (const k of kids) {
+      const v = node[k];
+      if (v === undefined || v === null) continue;
+      if (Array.isArray(v)) {
+        for (const item of v) {
+          const t = deepFindText(item, depth + 1);
+          if (t) return t;
+        }
+      } else {
+        const t = deepFindText(v, depth + 1);
+        if (t) return t;
+      }
+    }
+    return '';
+  }
+
   function extractTextFromEventData(eventType, rawData) {
     if (!rawData) return { delta: '', replaceAll: false, meta: null, err: null, fin: false };
     let obj = rawData;
@@ -101,7 +218,9 @@
     if (obj.message && typeof obj.message.content === 'string') {
       const ct = obj.message.content_type;
       // 仅提取主回答文本（跳过推荐问题 2002、搜索卡片 2007 等）
-      if (ct === undefined || ct === 2001 || ct === 2008 || ct === 2011 || ct === 1 || ct === 10000) {
+      // 2018/2071：豆包新版主回答增量帧，content 为 {"text":"..."} 字符串化 JSON（占位帧 content="{}" 无 text 自然跳过）
+      // 2071：代码生成/多语言富文本回答帧（实测 content 同为字符串化 JSON 带 .text）
+      if (ct === undefined || ct === 2001 || ct === 2008 || ct === 2011 || ct === 1 || ct === 10000 || ct === 2018 || ct === 2071) {
         try {
           const inner = JSON.parse(obj.message.content);
           if (typeof inner.text === 'string' && inner.text.length > 0) {
@@ -151,6 +270,12 @@
       if (piece) {
         return { delta: piece, replaceAll: false, meta, err: null, fin: false };
       }
+    }
+
+    // 3. 深度兜底：递归抓任意嵌套的 text / text_block.text / content
+    const deep = deepFindText(obj, 0);
+    if (deep) {
+      return { delta: deep, replaceAll: false, meta, err: null, fin: !!obj.is_finish };
     }
 
     return { delta: '', replaceAll: false, meta, err: null, fin: !!obj.is_finish };
@@ -237,6 +362,11 @@
       const decoder = new TextDecoder('utf-8');
       let buffer = '';
       let gotAnyText = false;
+      let frameCount = 0;
+      let deltaFrames = 0;
+      const etCounts = {};
+      const lastFrames = [];
+      const frameLog = [];
 
       while (true) {
         const { value, done } = await reader.read();
@@ -251,11 +381,25 @@
           const payloadStr = line.slice(5).trim();
           if (!payloadStr || payloadStr === '[DONE]') continue;
 
+          frameCount++;
+          etCounts['et' + payloadCharEt(payloadStr)] = (etCounts['et' + payloadCharEt(payloadStr)] || 0) + 1;
+          lastFrames.push(payloadStr.slice(0, 300));
+          if (lastFrames.length > 3) lastFrames.shift();
+          frameLog.push(payloadStr.slice(0, 200));
+          if (frameLog.length > 20) frameLog.shift();
+
           try {
             const frame = JSON.parse(payloadStr);
             const et = frame.event_type;
             const ed = frame.event_data;
-            const parsed = extractTextFromEventData(et, ed);
+            let parsed;
+            try {
+              parsed = extractTextFromEventData(et, ed);
+            } catch (ex) {
+              // 单帧解析异常不影响整体流：上报 debug 并跳过本帧
+              reportUnknownFrame(reqId, et, payloadStr, 'parse-throw:' + String((ex && ex.message) || ex));
+              continue;
+            }
             if (parsed.meta) {
               postMsg({
                 type: 'meta',
@@ -272,17 +416,26 @@
             }
             if (parsed.delta) {
               gotAnyText = true;
+              deltaFrames++;
               postMsg({ type: 'delta', reqId, text: parsed.delta });
             }
             if (parsed.fin && et === 2003) {
               postMsg({ type: 'done', reqId });
+              reportStreamStats(reqId, frameCount, deltaFrames, etCounts, lastFrames, 'done2003');
+              reportFrameLog(reqId, frameLog, gotAnyText);
               delete window.__DBStreamControllers[reqId];
               return;
+            }
+            // 未产出文本的帧一律上报一次诊断（含 meta 帧），便于定位内容帧真实结构
+            if (!parsed.delta && !parsed.err && !parsed.fin) {
+              reportUnknownFrame(reqId, et, payloadStr, parsed.meta ? 'no-delta-with-meta' : 'unrecognized-frame');
             }
           } catch (_) {}
         }
       }
 
+      reportStreamStats(reqId, frameCount, deltaFrames, etCounts, lastFrames, gotAnyText ? 'stream-end' : 'stream-end-no-text');
+      reportFrameLog(reqId, frameLog, gotAnyText);
       if (!gotAnyText) {
         postMsg({ type: 'error', reqId, code: -2, message: '未收到回复内容，请检查豆包登录状态后重试' });
       } else {

@@ -454,6 +454,9 @@ public sealed class ResultWindow : Window
         {
             if (!filled) button.Background = Brushes.Transparent;
         };
+        // 按下即标记已处理：避免 Down 事件冒泡到 header 的 DragMove()，
+        // 否则会进入拖拽模态循环，把随后的 MouseLeftButtonUp 吞掉，onClick 永不触发
+        button.MouseLeftButtonDown += (_, e) => e.Handled = true;
         button.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;

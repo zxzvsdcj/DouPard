@@ -350,12 +350,24 @@ public sealed class DoubaoBridge : IDisposable
             "https://www.doubao.com/commerce/benefit_supply/credit/get_credit_num_optional_tasks?aid=497858&device_platform=web&language=zh";
         var response = await FetchJsonAsync(url, "POST", new { need_tasks = true });
         var summary = new DoubaoCreditSummary();
+
+        // 诊断：响应体落日志（截断 2KB），确认 credit_info 结构是否漂移
+        if (response?.HasJson == true)
+        {
+            var rawPreview = (response.Raw ?? "").Length > 2000 ? response.Raw![..2000] : response.Raw;
+            LogCenter.Shared.Info($"额度接口原始响应(截断): status={response.Status} raw={rawPreview}");
+        }
+        else
+        {
+            LogCenter.Shared.Warn($"额度接口无有效响应: status={response?.Status} error={response?.Error}");
+        }
+
         if (response?.Path("data") is null) return summary;
 
         var creditInfo = response.Path("data", "credit_info");
         if (creditInfo is { ValueKind: JsonValueKind.Object })
         {
-            foreach (var key in new[] { "total_credit", "remain_credit", "credit_num", "available_credit" })
+            foreach (var key in new[] { "total_credit_num", "total_credit", "remain_credit", "credit_num", "available_credit" })
             {
                 var value = response.StringAt("data", "credit_info", key);
                 if (!string.IsNullOrEmpty(value))
@@ -412,6 +424,13 @@ public sealed class DoubaoBridge : IDisposable
 
             if (code == 0)
             {
+                // 诊断：签到响应体落日志（截断 2KB），核对奖励/余额字段结构
+                if (response?.HasJson == true)
+                {
+                    var rawPreview = (response.Raw ?? "").Length > 2000 ? response.Raw![..2000] : response.Raw;
+                    LogCenter.Shared.Info($"签到接口原始响应(截断): scene={scene} status={response.Status} raw={rawPreview}");
+                }
+
                 var amount = response.StringAt("data", "reward_amount")
                              ?? response.StringAt("data", "amount")
                              ?? response.StringAt("data", "credit");
@@ -661,6 +680,26 @@ public sealed class DoubaoBridge : IDisposable
                     var code = root.TryGetProperty("code", out var c) && c.ValueKind == JsonValueKind.Number ? c.GetInt32() : -1;
                     var message = GetString(root, "message");
                     SafeInvoke(() => callbacks.OnError(code, message));
+                    break;
+                }
+                case "debug":
+                {
+                    // 桥诊断通道：未识别帧的 event_type + 预览，只写日志，不影响流
+                    var eventType = root.TryGetProperty("eventType", out var et) ? et.ToString() : "";
+                    var reason = GetString(root, "reason");
+                    var preview = GetString(root, "preview");
+                    LogCenter.Shared.Warn($"桥诊断(流 {requestId}): et={eventType} reason={reason} preview={preview}");
+                    break;
+                }
+                case "stats":
+                {
+                    // 全帧统计：帧数 / delta 帧数 / event_type 分布 / 最近帧，只写日志
+                    var frameCount = root.TryGetProperty("frameCount", out var fc) ? fc.ToString() : "";
+                    var deltaFrames = root.TryGetProperty("deltaFrames", out var df) ? df.ToString() : "";
+                    var etCounts = root.TryGetProperty("etCounts", out var ec) ? ec.ToString() : "";
+                    var lastFrames = root.TryGetProperty("lastFrames", out var lf) ? lf.ToString() : "";
+                    var reason = GetString(root, "reason");
+                    LogCenter.Shared.Info($"流统计(流 {requestId}): frames={frameCount} delta={deltaFrames} reason={reason} et={etCounts} last3={lastFrames}");
                     break;
                 }
                 case "tts_chunk":
