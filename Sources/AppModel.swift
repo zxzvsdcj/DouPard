@@ -56,6 +56,24 @@ struct SelectionSkill: Identifiable, Codable, Equatable {
         case "summarize": return "这里是我的总结"
         case "search": return "AI 搜索结果"
         case "polish": return "这里是我的润色"
+        case "write_formal": return "正式版表达"
+        case "search_refine": return "优化后的搜索词"
+        case "prompt_refine": return "优化后的提示词"
+        case "error_explain": return "报错解释与修复方案"
+        case "code_gen": return "生成的代码"
+        case "pro_translate": return "这里是我的翻译"
+        case "line_explain": return "逐行代码解释"
+        case "code_fix": return "修正后的代码"
+        case "gen_okr": return "生成的 OKR"
+        case "error_summary": return "错误总结"
+        case "expand": return "扩写结果"
+        case "shorten": return "缩写结果"
+        case "grammar_fix": return "语法修正结果"
+        case "brainstorm": return "头脑风暴点子"
+        case "extract_keywords": return "提取的关键词"
+        case "write_moments": return "朋友圈文案"
+        case "writing_improve": return "改进后的写作"
+        case "extract_tasks": return "抽取的任务项"
         default: return name
         }
     }
@@ -150,13 +168,178 @@ struct SelectionSkill: Identifiable, Codable, Equatable {
             behavior: .copy,
             isEnabled: true,
             isBuiltIn: true
+        ),
+        // —— 以下为从豆包移植的扩展技能（全部为提示词技能）——
+        SelectionSkill(
+            id: "write_formal",
+            name: "写正式点",
+            icon: "wand.and.stars",
+            promptTemplate: "请将以下内容改写为更正式、专业的书面表达，保持原意，直接输出改写结果：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "search_refine",
+            name: "优化搜索词",
+            icon: "magnifyingglass",
+            promptTemplate: "请将以下内容提炼为 3-5 个精准的搜索关键词组合，用逗号分隔，直接输出：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "prompt_refine",
+            name: "优化提示词",
+            icon: "checkmark.seal",
+            promptTemplate: "请将以下提示词优化改写，使其更清晰、具体、可执行，直接输出优化后的提示词：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "error_explain",
+            name: "解释代码报错",
+            icon: "chevron.left.forwardslash.chevron.right",
+            promptTemplate: "请解释以下代码报错信息的含义、可能的原因以及解决办法：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "code_gen",
+            name: "代码生成或补全",
+            icon: "chevron.left.forwardslash.chevron.right",
+            promptTemplate: "请根据以下需求生成完整可运行的代码；若是代码片段，请补全缺失部分并简要说明：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "pro_translate",
+            name: "专业中文翻译",
+            icon: "character.book.closed",
+            promptTemplate: "请将以下内容翻译为专业、地道的中文（若原文已是中文则润色为专业表达），保留术语准确性，直接输出译文：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "line_explain",
+            name: "逐行代码解释",
+            icon: "list.bullet",
+            promptTemplate: "请逐行解释以下代码的作用，并说明整体逻辑：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "code_fix",
+            name: "代码纠错",
+            icon: "chevron.left.forwardslash.chevron.right",
+            promptTemplate: "请检查以下代码中的错误并给出修正后的完整代码，同时说明修改了哪些点：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "gen_okr",
+            name: "生成 OKR",
+            icon: "list.bullet",
+            promptTemplate: "请将以下目标拆解为 OKR（1 个目标 + 2-4 个可衡量的关键结果），直接输出：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "error_summary",
+            name: "错误总结",
+            icon: "bubble.left",
+            promptTemplate: "请总结以下内容中的错误、风险与教训，并给出改进建议：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "expand",
+            name: "扩写",
+            icon: "arrow.up.left.and.arrow.down.right",
+            promptTemplate: "请将以下内容扩写为更详细、丰富的版本，保持主题一致，直接输出扩写结果：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "shorten",
+            name: "缩写",
+            icon: "text.alignleft",
+            promptTemplate: "请将以下内容缩写为简洁版本，保留核心信息，直接输出缩写结果：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "grammar_fix",
+            name: "语法修正",
+            icon: "wand.and.stars",
+            promptTemplate: "请修正以下内容的语法错误和用词不当，使其表达正确自然，直接输出修正结果：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "brainstorm",
+            name: "头脑风暴",
+            icon: "lightbulb",
+            promptTemplate: "针对以下主题进行头脑风暴，给出尽可能多、多样的创意点子（不少于 10 个，分条列出）：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "extract_keywords",
+            name: "提取关键词",
+            icon: "tag",
+            promptTemplate: "请从以下内容中提取最重要的关键词和主题标签，用逗号分隔，直接输出：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "write_moments",
+            name: "写朋友圈文案",
+            icon: "bubble.left",
+            promptTemplate: "请根据以下内容写 2-3 条适合发朋友圈的文案，风格轻松自然，直接输出：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "writing_improve",
+            name: "写作改进",
+            icon: "wand.and.stars",
+            promptTemplate: "请改进以下写作，使表达更清晰、更有条理、更生动，保留原意，直接输出改进结果：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
+        ),
+        SelectionSkill(
+            id: "extract_tasks",
+            name: "抽取任务项",
+            icon: "checkmark",
+            promptTemplate: "请从以下内容中抽取所有可执行的任务项，格式为「任务名｜负责人（如有）｜优先级（高/中/低）」，逐条列出：\n\n{selection}",
+            behavior: .aiPrompt,
+            isEnabled: true,
+            isBuiltIn: true
         )
     ]
 
     static let customIconOptions: [String] = [
         "sparkles", "pencil.and.outline", "doc.text", "magnifyingglass",
         "chevron.left.forwardslash.chevron.right", "bolt", "book", "bubble.left",
-        "checkmark.seal", "list.bullet", "globe", "lightbulb"
+        "checkmark.seal", "list.bullet", "globe", "lightbulb",
+        "character.book.closed", "text.alignleft", "speaker.wave.2", "doc.on.doc",
+        "wand.and.stars", "arrow.up.left.and.arrow.down.right", "tag", "checkmark"
     ]
 }
 
@@ -311,7 +494,7 @@ final class AppModel: ObservableObject {
         if let data = ud.data(forKey: "ds_skills_v4"),
            let decoded = try? JSONDecoder().decode([SelectionSkill].self, from: data),
            !decoded.isEmpty {
-            self.skills = decoded
+            self.skills = Self.mergeBuiltInSkills(decoded)
         } else {
             self.skills = SelectionSkill.builtInDefaults
         }
@@ -370,6 +553,34 @@ final class AppModel: ObservableObject {
     }
 
     // MARK: - 技能管理
+    /// 补齐新版本新增的内置技能（对齐 Windows 端 SettingsStore.Normalize 行为）：
+    /// 缺失的内置技能按默认顺序插入；已存在的标记为内置并回填空 Name/Icon；
+    /// 移除空白 Id 的壳技能；全部禁用时强制启用第一个。
+    static func mergeBuiltInSkills(_ loaded: [SelectionSkill]) -> [SelectionSkill] {
+        var result = loaded.filter {
+            !$0.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        for (index, builtIn) in SelectionSkill.builtInDefaults.enumerated() {
+            if let i = result.firstIndex(where: { $0.id == builtIn.id }) {
+                var merged = result[i]
+                merged.isBuiltIn = true
+                if merged.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    merged.name = builtIn.name
+                }
+                if merged.icon.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    merged.icon = builtIn.icon
+                }
+                result[i] = merged
+            } else {
+                result.insert(builtIn, at: min(index, result.count))
+            }
+        }
+        if !result.contains(where: { $0.isEnabled }), !result.isEmpty {
+            result[0].isEnabled = true
+        }
+        return result
+    }
+
     private func persistSkills() {
         if let data = try? JSONEncoder().encode(skills) {
             UserDefaults.standard.set(data, forKey: "ds_skills_v4")

@@ -2,6 +2,12 @@
 
 All notable changes to **DouPard (斗豹划词)** will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- 技能库扩充：内置技能从 8 个扩展到 26 个，新增「写正式点」「优化搜索词」「优化提示词」「解释代码报错」「代码生成或补全」「专业中文翻译」「逐行代码解释」「代码纠错」「生成 OKR」「错误总结」「扩写」「缩写」「语法修正」「头脑风暴」「提取关键词」「写朋友圈文案」「写作改进」「抽取任务项」共 18 个豆包同款技能（macOS + Windows .NET 双端）。
+- 老用户存档自动迁移：macOS `mergeBuiltInSkills` / Windows `Normalize` 会在启动时把缺失的内置技能按默认顺序插入，无需重置数据。
+
 ## [4.2.4] - 2026-12-03
 
 ### Fixed
