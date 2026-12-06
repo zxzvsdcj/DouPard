@@ -346,34 +346,67 @@ public sealed class DoubaoBridge : IDisposable
 
     public async Task<DoubaoCreditSummary> FetchCreditSummaryAsync()
     {
-        const string url =
-            "https://www.doubao.com/commerce/benefit_supply/credit/get_credit_num_optional_tasks?aid=497858&device_platform=web&language=zh";
-        var response = await FetchJsonAsync(url, "POST", new { need_tasks = true });
         var summary = new DoubaoCreditSummary();
 
-        // 诊断：响应体落日志（截断 2KB），确认 credit_info 结构是否漂移
-        if (response?.HasJson == true)
+        // ── 主源：会员额度汇总（quota_grant 体系，签到 +200 额度计入这里） ──
+        const string quotaUrl =
+            "https://www.doubao.com/alice/commerce/sale/subscription/quota/summary/?version_code=20800&language=zh&device_platform=web&doubao_device_platform=web&aid=497858&os=windows&real_aid=497858&pkg_type=release_version&region=CN&sys_region=CN&samantha_web=1&use-olympus-account=1";
+        var quotaResponse = await FetchJsonAsync(quotaUrl, "POST", new { });
+        if (quotaResponse?.HasJson == true)
         {
-            var rawPreview = (response.Raw ?? "").Length > 2000 ? response.Raw![..2000] : response.Raw;
-            LogCenter.Shared.Info($"额度接口原始响应(截断): status={response.Status} raw={rawPreview}");
+            var remaining = quotaResponse.StringAt("data", "quota_remaining_amount");
+            if (!string.IsNullOrEmpty(remaining))
+            {
+                summary.CreditText = remaining;
+            }
+
+            // 额度构成：赠送/订阅等分类的 total/used（诊断 + 便于 UI 展开）
+            var usageNote = "";
+            if (quotaResponse.Path("data", "quota_blance_usage") is { ValueKind: JsonValueKind.Array } usage)
+            {
+                var parts = new List<string>();
+                foreach (var item in usage.EnumerateArray())
+                {
+                    var title = item.TryGetProperty("title", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() : "";
+                    var total = item.TryGetProperty("total_amount", out var ta) && ta.ValueKind == JsonValueKind.String ? ta.GetString() : "";
+                    var used = item.TryGetProperty("used_amount", out var ua) && ua.ValueKind == JsonValueKind.String ? ua.GetString() : "";
+                    if (!string.IsNullOrEmpty(title)) parts.Add($"{title} {used}/{total}");
+                }
+                if (parts.Count > 0) usageNote = " 构成=" + string.Join("; ", parts);
+            }
+
+            LogCenter.Shared.Info($"额度汇总: status={quotaResponse.Status} 剩余={remaining ?? "(空)"}{usageNote}");
         }
         else
         {
-            LogCenter.Shared.Warn($"额度接口无有效响应: status={response?.Status} error={response?.Error}");
+            LogCenter.Shared.Warn($"额度汇总无有效响应: status={quotaResponse?.Status} error={quotaResponse?.Error}");
         }
 
-        if (response?.Path("data") is null) return summary;
+        // ── 次源：积分接口（仅用于签到状态 + 主源失效时兜底） ──
+        const string url =
+            "https://www.doubao.com/commerce/benefit_supply/credit/get_credit_num_optional_tasks?aid=497858&device_platform=web&language=zh";
+        var response = await FetchJsonAsync(url, "POST", new { need_tasks = true });
 
-        var creditInfo = response.Path("data", "credit_info");
-        if (creditInfo is { ValueKind: JsonValueKind.Object })
+        if (response?.Path("data") is null)
         {
-            foreach (var key in new[] { "total_credit_num", "total_credit", "remain_credit", "credit_num", "available_credit" })
+            LogCenter.Shared.Warn($"积分接口无有效响应: status={response?.Status} error={response?.Error}");
+            return summary;
+        }
+
+        // 主源没拿到剩余额度时，回退到积分字段（老账号/旧接口）
+        if (summary.CreditText == "—")
+        {
+            var creditInfo = response.Path("data", "credit_info");
+            if (creditInfo is { ValueKind: JsonValueKind.Object })
             {
-                var value = response.StringAt("data", "credit_info", key);
-                if (!string.IsNullOrEmpty(value))
+                foreach (var key in new[] { "total_credit_num", "total_credit", "remain_credit", "credit_num", "available_credit" })
                 {
-                    summary.CreditText = value;
-                    break;
+                    var value = response.StringAt("data", "credit_info", key);
+                    if (!string.IsNullOrEmpty(value) && value != "0")
+                    {
+                        summary.CreditText = value;
+                        break;
+                    }
                 }
             }
         }
@@ -424,11 +457,11 @@ public sealed class DoubaoBridge : IDisposable
 
             if (code == 0)
             {
-                // 诊断：签到响应体落日志（截断 2KB），核对奖励/余额字段结构
-                if (response?.HasJson == true)
+                // 幂等签到：服务端对重复请求返回 idempotent=true（奖励已发过），不能当成新获得
+                var idempotent = response.Path("data", "idempotent") is { ValueKind: JsonValueKind.True };
+                if (idempotent)
                 {
-                    var rawPreview = (response.Raw ?? "").Length > 2000 ? response.Raw![..2000] : response.Raw;
-                    LogCenter.Shared.Info($"签到接口原始响应(截断): scene={scene} status={response.Status} raw={rawPreview}");
+                    return new DoubaoCheckInResult { Success = true, AlreadyCheckedIn = true, Message = "今日已完成签到 ✓" };
                 }
 
                 var amount = response.StringAt("data", "reward_amount")

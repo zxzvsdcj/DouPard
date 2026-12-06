@@ -11,6 +11,8 @@ All notable changes to **DouPard (斗豹划词)** will be documented in this fil
 - 命令行自测模式 `--selftest`（Windows .NET）：绕过划词/UI 直接驱动豆包协议桥逐技能流式调用，4 秒间隔 + 失败自动重试规避服务端连发节流，结果自动写 Markdown 报告（`selftest/selftest-*.md`）；支持 `--selftest:<关键词>` 只测名称匹配的技能。
 
 ### Fixed
+- **额度显示恒为 0（Windows .NET）**：额度改读豆包会员额度汇总接口 `alice/commerce/sale/subscription/quota/summary/`（`quota_grant` 体系，签到赠送的额度计入这里），显示真实剩余额度（如「额度 3,150」）；积分接口 `credit/get_credit_num_optional_tasks` 仅保留用于签到状态判断与兜底——此前误把「积分」体系当额度，`credit_info.total_credit_num` 恒为 0。
+- **重复签到误报奖励（Windows .NET）**：签到响应 `idempotent=true`（奖励已发过）时按「今日已完成签到」处理，不再每次启动都提示「签到成功，获得 +200 额度」。
 - **流式回答解析（Windows .NET）**：主回答增量帧新增 `content_type=2018` 与 `content_type=2071`（代码生成/富文本）解析支持——此前这两类帧被白名单跳过，导致「写正式点」「代码生成或补全」等技能在真实使用中显示空白。
 - **工具栏「更多」按钮消失（Windows .NET）**：更多按钮改为常驻——只要存在未显示在工具栏的启用技能就显示入口；此前仅在宽度超限折叠技能时才出现，技能全部放得下时「更多」菜单中的技能（AI 搜索、朗读等）失去入口。
 - **结果窗口操作按钮失效（Windows .NET）**：按钮按下即标记 `MouseLeftButtonDown` 已处理，避免事件冒泡进标题栏 `DragMove()` 拖拽模态循环吞掉 `MouseLeftButtonUp`，复制/朗读等按钮点击恢复正常。
