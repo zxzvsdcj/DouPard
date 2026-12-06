@@ -69,7 +69,7 @@
   - **Windows**（官方首选）：纯 Go + **[MyGo](https://mygo.run/zh)** Direct3D 11 GPU 原生 UI + 系统自带 WebView2（`x64` 单文件绿色便携版，压缩包仅 **~6.6 MB**，**无需 .NET 运行时，无需额外权限弹窗**，解压即用）。
   - **Windows（社区 .NET 版）**：C# / .NET 9 + WPF 移植，三级取词（UI Automation → 剪贴板 → OCR）与本地语音兜底，见 [windows-dotnet/](windows-dotnet/README.md)。
 - **系统级全局划词**：在浏览器、IDE、PDF、微信、笔记等任意应用中拖选或双击文字即可弹出悬浮工具栏，支持「直观（图标+文字）」与「极简（纯图标）」两种外观。
-- **拖拽式技能管理**：内置「问问豆包 / 翻译 / 解释 / 总结 / AI 搜索 / 润色 / 朗读 / 复制」，支持直接跨区拖拽排序（前 4 项展示于主工具栏，其余自动收纳进「更多」下拉菜单），支持自定义技能名称、图标与 `{selection}` 提示词模板。
+- **拖拽式技能管理（26 个内置技能）**：内置「问问豆包 / 翻译 / 解释 / 总结 / AI 搜索 / 润色 / 朗读 / 复制 / 写正式点 / 优化搜索词 / 优化提示词 / 解释代码报错 / 代码生成或补全 / 专业中文翻译 / 逐行代码解释 / 代码纠错 / 生成 OKR / 错误总结 / 扩写 / 缩写 / 语法修正 / 头脑风暴 / 提取关键词 / 写朋友圈文案 / 写作改进 / 抽取任务项」，与豆包官方技能目录对齐；支持跨区拖拽排序，支持把常用技能**固定到主工具栏**（不受「前 4 项」限制），其余技能自动收纳进「更多」下拉菜单，并可自定义技能名称、图标与 `{selection}` 提示词模板。
 - **原生深色毛玻璃结果小窗**：非抢占式悬浮展示，SSE 逐字流式 Markdown 渲染，内置替换选中文本、插入下方、朗读、复制、重生成、赞/踩、翻译语种切换与多轮连续追问。
 - **原版神经网络语音朗读**：直连豆包 WebSocket 语音流接口（默认「温柔桃子」音色），按句流式播放自然人声 AAC 音频；未登录或离线时平滑回退系统语音。
 - **原生账号登录与每日签到**：无需网页套壳，直接通过原生二维码弹窗扫码登录豆包，支持额度查询、一键签到及每日启动自动静默签到。
@@ -85,7 +85,7 @@
 |---|---|---|---|
 | **macOS** (14.0+ / Apple Silicon) | `DouPard-macos-arm64.zip` | ~1.7 MB | 解压后将 `DouPard.app` 拖入「应用程序」运行 |
 | **Windows** (10/11 / x64, 官方 Go 版) | `DouPard-windows-x64.zip` | ~6.6 MB | 绿色单文件，解压后直接双击 `DouPard.exe` 运行（官方版请前往 [上游 Releases](https://github.com/AceCandy/DouPard/releases/latest)） |
-| **Windows** (社区 .NET 版, 可选) | 见 [windows-dotnet/README.md](windows-dotnet/README.md) | ~7.3 MB | `windows-dotnet/build.ps1` 一键打包，双击 `DouPard.exe` 运行 |
+| **Windows** (社区 .NET 版, 可选) | `DouPard-win-x64.zip`（Release `v4.2.5-dotnet`） | ~7.3 MB | 需 .NET 9 运行时；解压后双击 `DouPard.exe` 运行，或用 `windows-dotnet/build.ps1` 自行打包 |
 
 > **macOS 首次打开提示“无法验证开发者 / 已损坏”？**  
 > 本项目采用本地自签名（Ad-hoc），在终端执行一行命令移除隔离属性即可：
@@ -122,6 +122,9 @@ cd DouPard/windows-dotnet
 ./build.ps1              # framework-dependent 发布
 ./build.ps1 -Zip         # 额外压缩为 zip
 # 产物位于 windows-dotnet/release/
+
+# 装好后可先跑一遍协议自测（不划词、不开窗，直接驱动 26 个技能）
+./release/publish/DouPard.exe --selftest
 ```
 
 ---

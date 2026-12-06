@@ -13,9 +13,9 @@
     <RootNamespace>DouPard</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>4.2.0</Version>
-    <FileVersion>4.2.0.0</FileVersion>
-    <AssemblyVersion>4.2.0.0</AssemblyVersion>
+    <Version>4.2.5</Version>
+    <FileVersion>4.2.5.0</FileVersion>
+    <AssemblyVersion>4.2.5.0</AssemblyVersion>
     <Product>斗豹划词</Product>
     <AssemblyTitle>斗豹划词 DouPard</AssemblyTitle>
     <Company>DouPard</Company>
