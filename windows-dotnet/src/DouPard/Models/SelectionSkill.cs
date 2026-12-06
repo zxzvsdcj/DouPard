@@ -22,6 +22,8 @@ public sealed class SelectionSkill
     public SkillBehavior Behavior { get; set; } = SkillBehavior.AiPrompt;
     public bool IsEnabled { get; set; } = true;
     public bool IsBuiltIn { get; set; }
+    /// <summary>是否固定在工具栏常驻（不受前 4 名限制；false 时按顺序补位/收纳到「更多」）。</summary>
+    public bool IsToolbar { get; set; }
 
     [JsonIgnore]
     public string PopoverTitle => Id switch
@@ -94,10 +96,10 @@ public sealed class SelectionSkill
 
     public static List<SelectionSkill> CreateDefaults() => new()
     {
-        new SelectionSkill { Id = "ask_doubao", Name = "问问豆包", Icon = "sparkles", PromptTemplate = "{selection}", Behavior = SkillBehavior.AiPrompt, IsEnabled = true, IsBuiltIn = true },
-        new SelectionSkill { Id = "translate", Name = "翻译", Icon = "translate", PromptTemplate = "请将以下内容准确翻译为中文（若原文已是中文则翻译为英文）：\n\n{selection}", Behavior = SkillBehavior.Translate, IsEnabled = true, IsBuiltIn = true },
-        new SelectionSkill { Id = "explain", Name = "解释", Icon = "lightbulb", PromptTemplate = "请用清晰简洁的中文解释以下内容的含义、要点与语境：\n\n{selection}", Behavior = SkillBehavior.AiPrompt, IsEnabled = true, IsBuiltIn = true },
-        new SelectionSkill { Id = "summarize", Name = "总结", Icon = "list", PromptTemplate = "请简明扼要地总结以下内容的核心要点：\n\n{selection}", Behavior = SkillBehavior.AiPrompt, IsEnabled = true, IsBuiltIn = true },
+        new SelectionSkill { Id = "ask_doubao", Name = "问问豆包", Icon = "sparkles", PromptTemplate = "{selection}", Behavior = SkillBehavior.AiPrompt, IsEnabled = true, IsBuiltIn = true, IsToolbar = true },
+        new SelectionSkill { Id = "translate", Name = "翻译", Icon = "translate", PromptTemplate = "请将以下内容准确翻译为中文（若原文已是中文则翻译为英文）：\n\n{selection}", Behavior = SkillBehavior.Translate, IsEnabled = true, IsBuiltIn = true, IsToolbar = true },
+        new SelectionSkill { Id = "explain", Name = "解释", Icon = "lightbulb", PromptTemplate = "请用清晰简洁的中文解释以下内容的含义、要点与语境：\n\n{selection}", Behavior = SkillBehavior.AiPrompt, IsEnabled = true, IsBuiltIn = true, IsToolbar = true },
+        new SelectionSkill { Id = "summarize", Name = "总结", Icon = "list", PromptTemplate = "请简明扼要地总结以下内容的核心要点：\n\n{selection}", Behavior = SkillBehavior.AiPrompt, IsEnabled = true, IsBuiltIn = true, IsToolbar = true },
         new SelectionSkill { Id = "search", Name = "AI 搜索", Icon = "globe", PromptTemplate = "请结合最新背景信息，全面检索并梳理以下主题的核心事实、来源与关键结论：\n\n{selection}", Behavior = SkillBehavior.AiPrompt, IsEnabled = true, IsBuiltIn = true },
         new SelectionSkill { Id = "polish", Name = "润色", Icon = "wand", PromptTemplate = "请帮我润色优化以下文字，使其表达更流畅自然，直接给出润色结果：\n\n{selection}", Behavior = SkillBehavior.AiPrompt, IsEnabled = true, IsBuiltIn = true },
         new SelectionSkill { Id = "read", Name = "朗读", Icon = "speaker", PromptTemplate = "", Behavior = SkillBehavior.Speak, IsEnabled = true, IsBuiltIn = true },

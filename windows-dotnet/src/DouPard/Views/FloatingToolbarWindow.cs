@@ -25,11 +25,17 @@ public sealed class FloatingToolbarWindow : Window
     private readonly Border _iconHost;
     private readonly DispatcherTimer _autoHide = new();
 
+    /// <summary>技能区最大宽度：超过后末尾技能自动折叠进「更多」菜单，保证工具栏不会无限变宽。</summary>
+    private const double MaxSkillsPanelWidth = 540;
+    /// <summary>技能按钮文字最大宽度：超长名称截断为省略号（ToolTip 保留全名）。</summary>
+    private const double MaxSkillTextWidth = 60;
+
     private TargetApp? _target;
     private string _selection = "";
     private Point _anchor;
     private ToolbarAppearance _appearance = ToolbarAppearance.Intuitive;
     private IReadOnlyList<SelectionSkill> _overflow = Array.Empty<SelectionSkill>();
+    private readonly List<SelectionSkill> _collapsed = new();
 
     public FloatingToolbarWindow(AppController app)
     {
@@ -49,6 +55,8 @@ public sealed class FloatingToolbarWindow : Window
         UseLayoutRounding = true;
         SnapsToDevicePixels = true;
 
+        _moreButton = BuildMoreButton();
+
         _skillsPanel = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -65,7 +73,7 @@ public sealed class FloatingToolbarWindow : Window
             Margin = new Thickness(1, 0, 0, 0)
         };
 
-        var moreButton = BuildMoreButton();
+        var moreButton = _moreButton;
 
         var row = new StackPanel
         {
@@ -81,13 +89,15 @@ public sealed class FloatingToolbarWindow : Window
             Margin = new Thickness(7, 0, 7, 0)
         });
         row.Children.Add(_skillsPanel);
-        row.Children.Add(new Border
+        _moreDivider = new Border
         {
             Width = 1,
             Height = 16,
             Background = DividerBrush,
-            Margin = new Thickness(7, 0, 5, 0)
-        });
+            Margin = new Thickness(7, 0, 5, 0),
+            Visibility = Visibility.Collapsed
+        };
+        row.Children.Add(_moreDivider);
         row.Children.Add(moreButton);
 
         var shell = new Border
@@ -132,6 +142,7 @@ public sealed class FloatingToolbarWindow : Window
         _selection = selection;
         _appearance = appearance;
         _overflow = overflow;
+        _collapsed.Clear();
 
         RebuildSkills(primary, appearance);
         UpdateAppIcon(target);
@@ -140,6 +151,11 @@ public sealed class FloatingToolbarWindow : Window
 
         if (IsVisible)
         {
+            // SizeToContent 对透明无边框窗口在运行中不自动重算宽度，
+            // 显式触发 Layout + 尺寸刷新，使新增技能后工具栏宽度即时更新。
+            UpdateLayout();
+            SizeToContent = SizeToContent.Manual;
+            SizeToContent = SizeToContent.WidthAndHeight;
             UpdateLayout();
             Place();
             WindowEffects.ApplyRoundedRegion(this, 15);
@@ -195,14 +211,59 @@ public sealed class FloatingToolbarWindow : Window
     private void RebuildSkills(IReadOnlyList<SelectionSkill> primary, ToolbarAppearance appearance)
     {
         _skillsPanel.Children.Clear();
+        _collapsed.Clear();
         var intuitive = appearance == ToolbarAppearance.Intuitive;
+        double usedWidth = 0;
 
         for (int i = 0; i < primary.Count; i++)
         {
             var skill = primary[i];
             var isBrand = i == 0 && skill.Id == "ask_doubao";
-            _skillsPanel.Children.Add(BuildSkillButton(skill, intuitive, isBrand));
+
+            if (i > 0 && usedWidth > MaxSkillsPanelWidth)
+            {
+                // 宽度超限：末尾技能折叠进「更多」，工具栏保持紧凑。
+                _collapsed.Add(skill);
+                continue;
+            }
+
+            var button = BuildSkillButton(skill, intuitive, isBrand);
+            _skillsPanel.Children.Add(button);
+            usedWidth += EstimateButtonWidth(skill, intuitive, isBrand);
         }
+
+        if (_collapsed.Count > 0)
+        {
+            // 让折叠的技能出现在「更多」菜单顶部（排在真正的 overflow 之前）。
+            _overflow = _collapsed.Concat(_overflow).ToArray();
+        }
+
+        // 「更多」按钮常驻：只要存在未显示在工具栏的启用技能（overflow 或折叠技能），就保留入口。
+        // （旧版仅在宽度超限折叠时显示，导致技能全部放得下时「更多」消失、overflow 技能无法访问。）
+        if (_overflow.Count > 0)
+        {
+            ShowMoreButton();
+        }
+        else
+        {
+            HideMoreButton();
+        }
+    }
+
+    private static double EstimateButtonWidth(SelectionSkill skill, bool intuitive, bool brand)
+    {
+        double w = 1 + 1; // margin 左右各 1
+        w += 14;          // 图标
+        if (intuitive)
+        {
+            var nameWidth = Math.Min(skill.Name.Length * 11.5, MaxSkillTextWidth);
+            w += 4 + nameWidth + 7 + 7; // 文字间距 + padding 左右
+        }
+        else
+        {
+            w += 5 + 5; // 纯图标 padding
+        }
+        return w;
     }
 
     private FrameworkElement BuildSkillButton(SelectionSkill skill, bool intuitive, bool brand)
@@ -231,7 +292,9 @@ public sealed class FloatingToolbarWindow : Window
                 Margin = new Thickness(4, 0, 0, 0),
                 FontSize = 11.5,
                 Foreground = brand ? BrandBrush : TextBrush,
-                VerticalAlignment = VerticalAlignment.Center
+                VerticalAlignment = VerticalAlignment.Center,
+                MaxWidth = MaxSkillTextWidth,
+                TextTrimming = TextTrimming.CharacterEllipsis
             });
         }
 
@@ -295,6 +358,23 @@ public sealed class FloatingToolbarWindow : Window
         };
 
         return button;
+    }
+
+    private FrameworkElement? _moreButton;
+    private Border? _moreDivider;
+
+    private void ShowMoreButton()
+    {
+        if (_moreButton is null) return;
+        _moreButton.Visibility = Visibility.Visible;
+        if (_moreDivider is not null) _moreDivider.Visibility = Visibility.Visible;
+    }
+
+    private void HideMoreButton()
+    {
+        if (_moreButton is null) return;
+        _moreButton.Visibility = Visibility.Collapsed;
+        if (_moreDivider is not null) _moreDivider.Visibility = Visibility.Collapsed;
     }
 
     private void OpenMoreMenu(FrameworkElement placementTarget)

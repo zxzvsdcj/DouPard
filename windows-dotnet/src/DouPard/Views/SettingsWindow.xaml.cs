@@ -347,8 +347,8 @@ public partial class SettingsWindow : Window
         OverflowSkillsPanel.Children.Clear();
 
         var enabled = _app.Skills.Where(s => s.IsEnabled).ToList();
-        var primary = enabled.Take(4).ToList();
-        var overflow = enabled.Skip(4).ToList();
+        var primary = _app.PrimarySkills.ToList();
+        var overflow = enabled.Where(s => !primary.Contains(s)).ToList();
         var disabled = _app.Skills.Where(s => !s.IsEnabled).ToList();
 
         foreach (var skill in primary) PrimarySkillsPanel.Children.Add(BuildSkillRow(skill));
@@ -377,6 +377,7 @@ public partial class SettingsWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
@@ -455,6 +456,24 @@ public partial class SettingsWindow : Window
             grid.Children.Add(actions);
         }
 
+        var pin = new Button
+        {
+            Style = (Style)FindResource("IconOnlyButton"),
+            Content = new IconView { Icon = "pin", IconBrush = skill.IsToolbar ? PrimaryBrush : SecondaryBrush, Width = 13, Height = 13 },
+            ToolTip = skill.IsToolbar ? "移出工具栏" : "固定到工具栏",
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(6, 0, 2, 0)
+        };
+        pin.Click += (_, _) =>
+        {
+            // 保证工具栏至少保留一个常驻技能
+            if (skill.IsToolbar && _app.PrimarySkills.Count <= 1) return;
+            _app.ToggleToolbarPin(skill, !skill.IsToolbar);
+            RebuildSkills();
+        };
+        Grid.SetColumn(pin, 4);
+        grid.Children.Add(pin);
+
         var toggle = new CheckBox
         {
             Style = (Style)FindResource("Switch"),
@@ -464,7 +483,7 @@ public partial class SettingsWindow : Window
         };
         toggle.Checked += (_, _) => { if (!_syncing) _app.ToggleSkill(skill, true); };
         toggle.Unchecked += (_, _) => { if (!_syncing) _app.ToggleSkill(skill, false); };
-        Grid.SetColumn(toggle, 4);
+        Grid.SetColumn(toggle, 5);
         grid.Children.Add(toggle);
 
         var row = new Border

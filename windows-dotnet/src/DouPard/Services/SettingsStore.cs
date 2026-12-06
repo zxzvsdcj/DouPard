@@ -105,6 +105,15 @@ public sealed class SettingsStore
 
             // 去掉未知行为枚举造成的空壳技能
             settings.Skills.RemoveAll(s => string.IsNullOrWhiteSpace(s.Id));
+
+            // 旧存档（无 IsToolbar 字段）一次性迁移：按当前排序取前 4 个启用技能固定在工具栏
+            if (settings.Skills.All(s => !s.IsToolbar))
+            {
+                foreach (var skill in settings.Skills.Where(s => s.IsEnabled).Take(4))
+                {
+                    skill.IsToolbar = true;
+                }
+            }
         }
 
         if (settings.Skills.All(s => !s.IsEnabled))

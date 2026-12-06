@@ -235,8 +235,26 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
     public string CheckInButtonText => IsCheckingIn ? "签到中…" : (CheckedInToday ? "已签到" : "立即签到");
     public bool CheckInButtonEnabled => !IsCheckingIn;
 
-    public IReadOnlyList<SelectionSkill> PrimarySkills => Skills.Where(s => s.IsEnabled).Take(4).ToList();
-    public IReadOnlyList<SelectionSkill> OverflowSkills => Skills.Where(s => s.IsEnabled).Skip(4).ToList();
+    public IReadOnlyList<SelectionSkill> PrimarySkills
+    {
+        get
+        {
+            var enabled = Skills.Where(s => s.IsEnabled).ToList();
+            var pinned = enabled.Where(s => s.IsToolbar).ToList();
+            if (pinned.Count >= 4) return pinned;
+            return enabled.Take(4).ToList();
+        }
+    }
+
+    public IReadOnlyList<SelectionSkill> OverflowSkills
+    {
+        get
+        {
+            var primary = PrimarySkills;
+            if (primary.Count == 0) return new List<SelectionSkill>();
+            return Skills.Where(s => s.IsEnabled && !primary.Contains(s)).ToList();
+        }
+    }
 
     // ── 启动 / 退出 ─────────────────────────────────────────────
 
@@ -602,6 +620,13 @@ public sealed class AppController : INotifyPropertyChanged, IDisposable
         if (from == to) return;
 
         Skills.Move(from, to);
+        PersistSkills();
+    }
+
+    /// <summary>切换技能是否固定在工具栏常驻（pin / 移出）。</summary>
+    public void ToggleToolbarPin(SelectionSkill skill, bool pinned)
+    {
+        skill.IsToolbar = pinned;
         PersistSkills();
     }
 
