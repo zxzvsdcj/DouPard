@@ -50,6 +50,7 @@ powershell -ExecutionPolicy Bypass -File windows-dotnet/build.ps1 -SelfContained
 - 设置与技能配置：`%APPDATA%\DouPard\settings.json`
 - 运行日志：`%APPDATA%\DouPard\doupard.log`（设置页「通用 → 运行日志」可查看最近 60 行）
 - WebView2 会话缓存：`%LOCALAPPDATA%\DouPard\WebView2`
+- 自测报告（`--selftest` 生成）：安装目录下 `selftest\selftest-<时间戳>.md`
 
 ## 与 macOS 版的差异
 
